@@ -14,7 +14,7 @@ var TAB = {
   finalResults: 'Final Results'
 };
 
-var DEPARTMENTS = ['BKY', 'Satsang', 'Community & Public Affairs', 'Satsang Network', 'Operations', 'Services iAdmins'];
+var DEPARTMENTS = ['BKY Admins', 'Satsang Admins', 'CA/PA/Comm Admins', 'Services Admins', 'Admin Secretaries', 'Network Admins', 'Operations Admins'];
 var WINGS = ['eAdmins', 'iAdmins'];
 var GOAL1 = 'Increase BAPS Chicago Satsangis by 500';
 var GOAL2 = 'Satsangu Vātāvaran Jamāviye';

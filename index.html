@@ -73,7 +73,7 @@ const P=new URLSearchParams(location.search);
 const CFG=window.WORKSHOP_CONFIG||{};
 const BASE=(P.get('base')||'https://docs.google.com').replace(/\/$/,'');
 const GOAL1='Increase Satsangis by 500', GOAL2='Satsangu Vātāvaran Jamāviye';
-const DEPARTMENTS=['BKY','Satsang','Community & Public Affairs','Satsang Network','Operations','Services iAdmins'];
+const DEPARTMENTS=['BKY Admins','Satsang Admins','CA/PA/Comm Admins','Services Admins','Admin Secretaries','Network Admins','Operations Admins'];
 
 /* ---------- saved settings (this browser only) ---------- */
 function load(k,d){try{const v=localStorage.getItem('ws.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}}
