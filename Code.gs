@@ -112,9 +112,9 @@ function setupForms() {
 }
 
 function createIdeaForm_() {
-  var f = FormApp.create('2027 Goals Workshop: submit your group\'s ideas');
+  var f = FormApp.create('2027 Goals Workshop: submit your group\'s top 3 ideas');
   f.setDescription(
-    'Scribe only: submit your group\'s main ideas (3 each, Operations groups 2).\n\n' +
+    'Scribe only: submit your group\'s 3 main ideas.\n\n' +
     'Goal 1: ' + GOAL1 + '\nGoal 2: ' + GOAL2 + '\n\n' +
     'Submitting again for the same department replaces your earlier answer, until scoring starts.');
   f.setConfirmationMessage('Thank you. Your ideas are in.');
@@ -125,14 +125,9 @@ function createIdeaForm_() {
   f.addListItem().setTitle('Department').setChoiceValues(DEPARTMENTS).setRequired(true);
   for (var n = 1; n <= 3; n++) {
     f.addParagraphTextItem().setTitle('Idea ' + n)
-      .setHelpText(n === 3 ? 'Operations groups can leave this blank.' : 'Write the idea in one or two sentences.')
-      .setRequired(n <= 2);
-    f.addTextItem().setTitle('Who will lead it (Idea ' + n + ')');
-    f.addTextItem().setTitle('Help we need from others (Idea ' + n + ')');
+      .setHelpText('Write the idea in one or two sentences.')
+      .setRequired(true);
   }
-  f.addParagraphTextItem()
-    .setTitle('Operations only: what each Operations department can offer')
-    .setHelpText('Optional. List what each Operations department can offer to help other groups.');
   return f;
 }
 
@@ -229,7 +224,7 @@ function buildScoringForm() {
 
   // Lock the idea list: turn the formulas into plain values.
   var ideasSheet = sheet_(TAB.ideas);
-  var range = ideasSheet.getRange(2, 1, IDEA_ROWS, 7);
+  var range = ideasSheet.getRange(2, 1, IDEA_ROWS, 5);
   range.setValues(range.getValues());
 
   props_().setProperty('scoringFormId', f.getId());

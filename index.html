@@ -113,7 +113,7 @@ async function refresh(){
   if(!SHEET)return;
   try{
     const jobs=[fetchTab('Control').then(r=>{D.control=r[0]||{}})];
-    jobs.push(fetchTab('Ideas').then(r=>{D.ideas=r.filter(x=>(x['Idea']||'').trim()!=='').map(x=>({n:x['Number'],dept:x['Department'],text:x['Idea'],lead:x['Who will lead it'],help:x['Help we need from others']}))}));
+    jobs.push(fetchTab('Ideas').then(r=>{D.ideas=r.filter(x=>(x['Idea']||'').trim()!=='').map(x=>({n:x['Number'],dept:x['Department'],text:x['Idea']}))}));
     if(view==='results'||view.startsWith('plan'))jobs.push(fetchTab('Final Results').then(r=>{D.final=r.filter(x=>(x['Idea']||'').trim()!=='').map(x=>({n:x['Number'],dept:x['Department'],text:x['Idea'],votes:num(x['Votes']),people:num(x['People avg']),growth:num(x['Growth avg']),score:num(x['Score']),rank:num(x['Rank'])})).sort((a,b)=>a.rank-b.rank)}));
     if(view.startsWith('plan'))jobs.push(fetchTab('Plan Responses').then(r=>{D.plans=r}));
     await Promise.all(jobs);D.ok=true;D.err='';D.last=Date.now();
@@ -157,7 +157,7 @@ function render(){
     if(d==='all'){h=`<div class="title">All ideas (${D.ideas.length})</div><div class="sub">&nbsp;</div><div class="grid">`+D.ideas.map(i=>`<div class="mini"><small>${esc(i.dept)}</small>${esc(i.text)}</div>`).join('')+'</div>';}
     else{const list=D.ideas.filter(i=>i.dept===d);
       h=`<div class="title">${esc(d)}</div><div class="sub">${list.length} idea${list.length==1?'':'s'}</div>`;
-      h+=list.map((i,k)=>`<div class="big-card"><div class="num">${k+1}</div><div><div class="t">${esc(i.text)}</div><div class="meta">${[i.lead&&`<b>Lead:</b> ${esc(i.lead)}`,i.help&&`<b>Needs:</b> ${esc(i.help)}`].filter(Boolean).join('<br>')}</div></div></div>`).join('')||'<div class="sub">No ideas submitted yet.</div>';}
+      h+=list.map((i,k)=>`<div class="big-card"><div class="num">${k+1}</div><div><div class="t">${esc(i.text)}</div></div></div>`).join('')||'<div class="sub">No ideas submitted yet.</div>';}
   }else if(view==='scoring'){
     const done=num(C['People who scored']),pct=Math.min(100,100*done/expected);
     const left=timerEnd?(timerEnd-Date.now())/1000:0;
