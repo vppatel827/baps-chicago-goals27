@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wing plan</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><div class="top" style="background:#C8651B"><h1>Breakout 2: Our wing plan</h1><p>Scribe: type the plan for each of the top 5 ideas. You can submit again to update it.</p></div>
+<div class="wrap" id="root"><div class="msg info">Loading...</div></div>
+<script>
+const $=s=>document.querySelector(s);
+function esc(t){return String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+let top=null, built=false;
+async function load(){
+ const s=await (await fetch('/api/state')).json();
+ if(!s.top){ if(!built) $('#root').innerHTML='<div class="card"><h2>The top 5 are not shown yet</h2><p>This page will fill in once the facilitator shows the top 5.</p></div>'; return;}
+ if(built) return; built=true; top=s.top;
+ $('#root').innerHTML=`<label>Our wing</label><select id="wing"><option value="">Choose your wing</option>${s.wings.map(w=>`<option>${w}</option>`).join('')}</select>`+
+ top.map(t=>`<div class="card" data-id="${t.id}"><span class="tag">#${t.rank} · ${esc(t.dept)}</span><div style="font-weight:700;font-size:18px;margin:6px 0">${esc(t.text)}</div>
+ <label>Who will lead it?</label><input class="lead" placeholder="One name">
+ <label>Who will help?</label><input class="helpers">
+ <label>First step in the next 30 days</label><textarea class="first_step"></textarea>
+ <label>How will we know it is working?</label><textarea class="measure"></textarea></div>`).join('')+
+ `<div class="card"><label>What we need from the other wing or from Operations</label><textarea id="requests"></textarea>
+ <label>How often we check in, and who updates the Swamis</label><textarea id="checkin"></textarea></div>
+ <div id="msg"></div><button class="big" style="background:#C8651B" id="go">Submit our plan</button>`;
+ const w=localStorage.getItem('wing'); if(w) $('#wing').value=w;
+ $('#wing').onchange=e=>localStorage.setItem('wing',e.target.value);
+ $('#go').onclick=async()=>{
+  const rows=[...document.querySelectorAll('.card[data-id]')].map(c=>({idea_id:c.dataset.id,lead:c.querySelector('.lead').value,helpers:c.querySelector('.helpers').value,first_step:c.querySelector('.first_step').value,measure:c.querySelector('.measure').value}));
+  const r=await (await fetch('/api/plan',{method:'POST',body:JSON.stringify({wing:$('#wing').value,rows,requests:$('#requests').value,checkin:$('#checkin').value})})).json();
+  $('#msg').innerHTML=r.ok?'<div class="msg ok">Plan submitted. Thank you! Submit again to update it.</div>':`<div class="msg err">${r.error}</div>`;
+ };
+}
+load(); setInterval(load,4000);
+</script></body></html>

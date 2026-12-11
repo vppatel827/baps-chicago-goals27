@@ -1,0 +1,173 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Host screen</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+body{background:var(--bg);font-size:20px}
+#bar{position:sticky;top:0;z-index:20;background:#1F2430;color:#fff;padding:8px 12px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+#bar.hide{display:none}
+#bar .grp{display:flex;gap:5px;align-items:center;flex-wrap:wrap;padding-right:12px;border-right:1px solid #3a4152}
+#bar .grp:last-child{border:0}
+#bar button,#bar select,#bar input,#bar a.btn{font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:0;background:#3a4152;color:#fff;cursor:pointer;text-decoration:none;width:auto}
+#bar button.on{background:var(--blue)}#bar button.go{background:var(--green)}#bar button.stop{background:#B3402A}#bar button.warn{background:#7a5a10}
+#bar input{width:56px;background:#fff;color:#000;cursor:text}
+#bar .lbl{opacity:.65;font-size:12px}
+#stage{padding:22px 34px 40px}
+.title{font-size:44px;font-weight:800;color:var(--dblue)}
+.sub{font-size:22px;color:var(--gray);margin:2px 0 18px}
+.big-card{background:#fff;border:2px solid var(--line);border-radius:18px;padding:20px 26px;margin:14px 0;display:flex;gap:22px;align-items:flex-start}
+.num{flex:none;width:58px;height:58px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:30px;display:flex;align-items:center;justify-content:center}
+.big-card .t{font-size:34px;font-weight:700;line-height:1.2}
+.meta{font-size:19px;color:var(--gray);margin-top:8px;line-height:1.45}.meta b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.chip{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 16px;font-size:20px;font-weight:700}
+.chip.has{border-color:var(--green);background:var(--lgreen);color:#1d5c42}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:14px}
+.mini{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;font-size:20px;line-height:1.25}
+.mini small{display:block;font-size:14px;font-weight:800;color:var(--blue);margin-bottom:3px;text-transform:uppercase;letter-spacing:.03em}
+.cols{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap}
+.qrbox{background:#fff;border:2px solid var(--line);border-radius:18px;padding:18px;text-align:center}
+.qrbox .url{font-size:26px;font-weight:800;color:var(--dblue);margin-top:8px;word-break:break-all}
+.count{font-size:92px;font-weight:800;color:var(--green);line-height:1}
+.prog{height:22px;background:#dde6df;border-radius:12px;overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;background:var(--green)}
+.timer{font-size:84px;font-weight:800;color:var(--dblue);font-variant-numeric:tabular-nums}
+.rk{display:flex;gap:22px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:18px;padding:18px 26px;margin:12px 0}
+.rk .r{flex:none;width:76px;height:76px;border-radius:50%;background:var(--green);color:#fff;font-size:42px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.rk .t{font-size:32px;font-weight:700;line-height:1.2}.rk .d{font-size:17px;color:var(--gray);margin-top:4px}
+.rk .sc{margin-left:auto;text-align:right;flex:none}.rk .sc b{font-size:50px;color:var(--green);display:block;line-height:1}.rk .sc span{font-size:16px;color:var(--gray)}
+.rk.hidden{background:#EEF0F3;border-style:dashed}.rk.hidden .r{background:#B9C4D6}.rk.hidden .t{color:#9aa3b3}
+.rk.new{animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(.92);opacity:0}100%{transform:none;opacity:1}}
+table.t2{border-collapse:collapse;width:100%;font-size:19px;background:#fff}table.t2 th{background:var(--dblue);color:#fff;text-align:left;padding:8px 10px}table.t2 td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+table.t2 tr.top5 td{background:#EEF7F1;font-weight:700}
+.plan-table th{background:var(--orange)!important}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:none;padding:30px;overflow:auto}
+#modal .in{background:#fff;border-radius:16px;max-width:1100px;margin:0 auto;padding:20px;font-size:15px}
+#modal input,#modal select,#modal textarea{font-size:14px;padding:7px;margin:2px 0}
+#modal .row{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
+#modal .r2{display:grid;grid-template-columns:170px 1fr 1fr;gap:8px}
+#modal button{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:0;background:var(--blue);color:#fff;cursor:pointer;width:auto}
+#modal button.del{background:#B3402A}
+</style></head>
+<body>
+<div id="bar">
+ <div class="grp"><span class="lbl">SHOW</span>
+  <button data-v="home">Home</button>
+  <select id="deptSel"><option value="all">All ideas</option></select>
+  <button data-v="scoring">Scoring screen</button>
+  <button data-v="results">Results</button>
+  <button data-v="plan:eAdmins">e plan</button><button data-v="plan:iAdmins">i plan</button></div>
+ <div class="grp"><span class="lbl">SCORING</span>
+  <button class="go" id="open">Open scoring</button><button class="stop" id="close">Close and freeze</button>
+  <input id="mins" value="6"><span class="lbl">min</span><button id="tstart">Start timer</button><button id="tstop">Stop</button>
+  <span class="lbl">people expected</span><input id="exp" value="90"></div>
+ <div class="grp"><span class="lbl">RESULTS</span>
+  <button class="go" id="revNext">Reveal next</button><button id="revAll">Show all 5</button><button id="revReset">Hide</button><button id="full">Full ranking</button></div>
+ <div class="grp"><button id="edit">Edit ideas</button>
+  <a class="btn" href="/export/ideas.csv">ideas.csv</a><a class="btn" href="/export/results.csv">results.csv</a><a class="btn" href="/export/plans.csv">plans.csv</a><a class="btn" href="/export/scores_raw.csv">raw scores</a>
+  <button class="warn" id="resetScores">Reset scores</button>
+  <button id="hideBar">Hide bar (H)</button></div>
+</div>
+<div id="stage"></div>
+<div id="modal"><div class="in"><div style="display:flex;justify-content:space-between"><h2>Edit ideas</h2><button id="mclose">Close</button></div><div id="mbody"></div></div></div>
+<script src="/static/qrcode.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S=null, lastKey='', prevReveal=0, offset=0;
+async function post(path,body){await fetch('/api/admin/'+path,{method:'POST',body:JSON.stringify(body||{})});poll();}
+async function poll(){
+ try{S=await (await fetch('/api/admin/state')).json();offset=S.now-Date.now()/1000;}catch(e){return;}
+ const sel=$('#deptSel'); if(sel.options.length<2){S.departments.forEach(d=>sel.insertAdjacentHTML('beforeend',`<option>${esc(d)}</option>`));}
+ document.querySelectorAll('#bar button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
+ sel.style.outline=S.view==='ideas'?'2px solid #2F5D9E':'none'; if(S.view==='ideas')sel.value=S.view_arg||'all';
+ $('#open').style.opacity=S.scoring_open?.5:1; $('#close').style.opacity=S.scoring_open?1:.5;
+ $('#full').classList.toggle('on',S.show_full);
+ if(document.activeElement!==$('#exp'))$('#exp').value=S.expected;
+ render();
+}
+function qr(url,size){const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount();const cs=Math.floor(size/n);return q.createSvgTag({cellSize:cs,margin:2,scalable:true}).replace('<svg','<svg style="width:'+size+'px;height:'+size+'px"');}
+function detail(i){return [i.goal&&`<b>Goal:</b> ${esc(i.goal)}`,i.who&&`<b>Helps:</b> ${esc(i.who)}`,i.measure&&`<b>We will know:</b> ${esc(i.measure)}`,i.leader&&`<b>Lead:</b> ${esc(i.leader)}`,i.help&&`<b>Needs:</b> ${esc(i.help)}`].filter(Boolean).join('<br>');}
+function fmt(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
+function render(){
+ const st=$('#stage'); const base=S.lan.base; let h='';
+ const v=S.view;
+ if(v==='home'){
+  const total=S.ideas.length;
+  h=`<div class="title">2027 Goals Workshop</div><div class="sub">Goal 1: Increase Satsangis by 500 &nbsp;·&nbsp; Goal 2: Satsangu Vātāvaran Jamāviye</div>
+  <div class="cols"><div class="qrbox">${qr(base+'/',320)}<div class="url">${esc(base.replace(/^https?:\/\//,''))}</div><div style="font-size:18px;color:#5B6270">Scan to open the menu on your phone</div>${S.lan.public?'':`<div style="margin-top:8px;font-size:15px;color:#B3402A;font-weight:700">Same Wi-Fi only. ${esc(S.lan.tunnel_status||'No internet link yet.')}</div>`}</div>
+  <div style="flex:1;min-width:480px"><div style="font-size:26px;font-weight:800;margin-bottom:6px">Ideas submitted: ${total}</div><div class="chips">${S.departments.map(d=>`<div class="chip ${S.dept_counts[d]?'has':''}">${esc(d)}${S.dept_counts[d]?` &nbsp;✓ ${S.dept_counts[d]}`:''}</div>`).join('')}</div></div></div>`;
+ } else if(v==='ideas'){
+  const d=S.view_arg||'all';
+  if(d==='all'){
+   h=`<div class="title">All ideas (${S.ideas.length})</div><div class="sub">&nbsp;</div>`;
+   h+='<div class="grid">'+S.ideas.map(i=>`<div class="mini"><small>${esc(i.dept)}</small>${esc(i.text)}</div>`).join('')+'</div>';
+  } else {
+   const list=S.ideas.filter(i=>i.dept===d);
+   h=`<div class="title">${esc(d)}</div><div class="sub">${list.length} idea${list.length==1?'':'s'}</div>`;
+   h+=list.map((i,k)=>`<div class="big-card"><div class="num">${k+1}</div><div><div class="t">${esc(i.text)}</div><div class="meta">${detail(i)}</div></div></div>`).join('')||'<div class="sub">No ideas submitted yet.</div>';
+  }
+ } else if(v==='scoring'){
+  const c=S.counts, pct=Math.min(100,100*c.complete/S.expected);
+  const left=S.timer_end?S.timer_end-(Date.now()/1000+offset):0;
+  h=`<div class="cols"><div class="qrbox">${qr(base+'/score',340)}<div class="url">${esc(base.replace(/^https?:\/\//,''))}/score</div></div>
+  <div style="flex:1;min-width:520px"><div class="title">${S.scoring_open?'Score the ideas on your phone':'Scoring is not open yet'}</div>
+  <div class="sub">Pick 1, 3 or 5 for People and for Growth on every idea.</div>
+  <div style="display:flex;gap:46px;align-items:flex-end;flex-wrap:wrap"><div><div class="count">${c.complete}</div><div class="sub" style="margin:0">finished (${c.started} started)</div></div>
+  ${S.timer_end?`<div><div class="timer" id="tm">${fmt(left)}</div><div class="sub" style="margin:0">left</div></div>`:''}</div>
+  <div class="prog"><i style="width:${pct}%"></i></div><div style="font-size:16px;color:#5B6270">${c.complete} of about ${S.expected} expected</div></div></div>
+  <div class="grid" style="margin-top:22px">${S.ideas.map((i,k)=>`<div class="mini"><small>${esc(i.dept)}</small>${esc(i.text)}</div>`).join('')}</div>`;
+ } else if(v==='results'){
+  if(!S.frozen){h=`<div class="title">Results</div><div class="sub">Results appear when scoring is closed.${S.scoring_open?` Scoring is open now (${S.counts.complete} finished).`:''}</div>`;}
+  else{
+   const r=S.reveal; h=`<div class="title">Our top 5 ideas</div><div class="sub">Score = People average × Growth average (the highest possible is 25)</div>`;
+   for(let k=0;k<5;k++){const x=S.ranked[k]; const shown=x&&(5-k)<=r&&(k+1)>=(6-r);
+    const vis=x&&((6-(k+1))<=r);
+    if(vis){h+=`<div class="rk ${(5-k)===r&&r!==prevReveal?'new':''}"><div class="r">${k+1}</div><div><div class="t">${esc(x.text)}</div><div class="d">${esc(x.dept)}${x.who?' · Helps: '+esc(x.who):''}</div></div><div class="sc"><b>${x.score.toFixed(1)}</b><span>People ${x.people_avg.toFixed(1)} × Growth ${x.growth_avg.toFixed(1)}</span></div></div>`;}
+    else{h+=`<div class="rk hidden"><div class="r">${k+1}</div><div class="t">?</div></div>`;}}
+   prevReveal=r;
+   if(S.show_full){h+=`<h2 style="margin:26px 0 8px">All ideas ranked</h2><table class="t2"><tr><th>#</th><th>Idea</th><th>Dept</th><th>Score</th><th>People</th><th>Growth</th><th>Scored by</th></tr>${S.ranked.map(x=>`<tr class="${x.rank<=5?'top5':''}"><td>${x.rank}</td><td>${esc(x.text)}</td><td>${esc(x.dept)}</td><td>${x.score.toFixed(2)}</td><td>${x.people_avg.toFixed(2)}</td><td>${x.growth_avg.toFixed(2)}</td><td>${x.n}</td></tr>`).join('')}</table>`;}
+  }
+ } else if(v.startsWith('plan')){
+  const wing=S.view_arg||v.split(':')[1]||'eAdmins'; const pl=S.plans[wing];
+  h=`<div class="title" style="color:#C8651B">${esc(wing)} plan</div><div class="sub">Breakout 2 · the shared top 5</div>`;
+  if(!S.frozen)h+='<div class="sub">The top 5 are not frozen yet.</div>';
+  else if(!pl)h+='<div class="sub">No plan submitted yet.</div>';
+  else{h+=`<table class="t2 plan-table"><tr><th>#</th><th>Idea</th><th>Who will lead</th><th>Who will help</th><th>First step (30 days)</th><th>How we will know</th></tr>${S.ranked.slice(0,5).map(x=>{const r=(pl.rows||{})[x.id]||{};return `<tr><td>${x.rank}</td><td><b>${esc(x.text)}</b></td><td>${esc(r.lead)}</td><td>${esc(r.helpers)}</td><td>${esc(r.first_step)}</td><td>${esc(r.measure)}</td></tr>`}).join('')}</table>`;
+   if(pl.requests)h+=`<div class="big-card" style="margin-top:18px"><div><div class="meta"><b>Needs from the other wing or Operations:</b> ${esc(pl.requests)}</div></div></div>`;
+   if(pl.checkin)h+=`<div class="big-card"><div><div class="meta"><b>Check-ins:</b> ${esc(pl.checkin)}</div></div></div>`;}
+ }
+ const key=h; if(key!==lastKey){st.innerHTML=h;lastKey=key;}
+ const tm=$('#tm'); if(tm&&S.timer_end)tm.textContent=fmt(S.timer_end-(Date.now()/1000+offset));
+}
+setInterval(()=>{const tm=$('#tm'); if(tm&&S&&S.timer_end)tm.textContent=fmt(S.timer_end-(Date.now()/1000+offset));},500);
+// controls
+document.querySelectorAll('#bar button[data-v]').forEach(b=>b.onclick=()=>{const [v,a]=b.dataset.v.split(':');post('view',{view:v,arg:a||''});});
+$('#deptSel').onchange=e=>post('view',{view:'ideas',arg:e.target.value});
+$('#open').onclick=()=>{if(S.frozen&&!confirm('Opening scoring again clears the frozen results. Scores already submitted are kept. Continue?'))return;post('scoring',{open:true});};
+$('#close').onclick=()=>{if(S.scoring_open&&confirm('Close scoring and freeze the ranking?'))post('scoring',{open:false});};
+$('#tstart').onclick=()=>post('timer',{minutes:+$('#mins').value||0});
+$('#tstop').onclick=()=>post('timer',{minutes:0});
+$('#exp').onchange=e=>post('expected',{n:+e.target.value});
+$('#revNext').onclick=()=>post('reveal',{n:(S.reveal||0)+1});
+$('#revAll').onclick=()=>post('reveal',{n:5});
+$('#revReset').onclick=()=>post('reveal',{n:0,full:false});
+$('#full').onclick=()=>post('reveal',{n:S.reveal,full:!S.show_full});
+$('#resetScores').onclick=()=>{if(confirm('Delete ALL scores and reopen from scratch? Ideas are kept.'))post('reset',{what:'scores'});};
+$('#hideBar').onclick=()=>$('#bar').classList.toggle('hide');
+document.addEventListener('keydown',e=>{if(e.key==='h'||e.key==='H'){if(!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))$('#bar').classList.toggle('hide');}});
+// idea editor
+$('#edit').onclick=()=>{$('#modal').style.display='block';editor();};
+$('#mclose').onclick=()=>{$('#modal').style.display='none';};
+function editor(){
+ const dsel=(sel)=>`<select class="dept">${S.departments.map(d=>`<option ${d===sel?'selected':''}>${esc(d)}</option>`).join('')}</select>`;
+ let h=`<div class="row" style="background:#F2F6EE"><b>Add an idea</b><div class="r2">${dsel('')}<textarea class="text" placeholder="Idea"></textarea><div><input class="who" placeholder="Who it helps"><input class="leader" placeholder="Leader"></div></div><button id="addIdea">Add</button></div>`;
+ h+=S.all_ideas.map(i=>`<div class="row" data-id="${i.id}"><div class="r2">${dsel(i.dept)}<textarea class="text">${esc(i.text)}</textarea><div><input class="who" placeholder="Who it helps" value="${esc(i.who)}"><input class="measure" placeholder="How we will know" value="${esc(i.measure)}"><input class="leader" placeholder="Leader" value="${esc(i.leader)}"><input class="help" placeholder="Help needed" value="${esc(i.help)}"></div></div>
+ <label style="display:inline;font-size:13px"><input type="checkbox" class="hid" style="width:auto" ${i.hidden?'checked':''}> Hide from scoring</label> &nbsp;<button class="sv">Save</button> <button class="del">Delete</button></div>`).join('');
+ $('#mbody').innerHTML=h;
+ $('#addIdea').onclick=async()=>{const r=$('#mbody .row');await post('idea',{action:'add',dept:r.querySelector('.dept').value,text:r.querySelector('.text').value,who:r.querySelector('.who').value,leader:r.querySelector('.leader').value});setTimeout(editor,300);};
+ document.querySelectorAll('#mbody .row[data-id]').forEach(r=>{
+  r.querySelector('.sv').onclick=async()=>{await post('idea',{action:'edit',id:r.dataset.id,dept:r.querySelector('.dept').value,text:r.querySelector('.text').value,who:r.querySelector('.who').value,measure:r.querySelector('.measure').value,leader:r.querySelector('.leader').value,help:r.querySelector('.help').value,hidden:r.querySelector('.hid').checked});r.style.background='#E3F2EA';};
+  r.querySelector('.del').onclick=async()=>{if(confirm('Delete this idea?')){await post('idea',{action:'delete',id:r.dataset.id});setTimeout(editor,300);}};
+ });
+}
+poll(); setInterval(()=>{if($('#modal').style.display!=='block')poll();},1500);
+</script></body></html>

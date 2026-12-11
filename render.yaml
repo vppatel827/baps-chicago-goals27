@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: goals-workshop-2027
+    runtime: python
+    plan: free
+    rootDir: render-app
+    buildCommand: "echo no build needed"
+    startCommand: "python3 server.py"
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false

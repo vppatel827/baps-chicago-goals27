@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Submit ideas</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><div class="top"><h1>Step 5: Submit your top 3</h1><p>Scribe: copy your 3 circled ideas from the worksheet. Submitting again replaces your earlier submission.</p></div>
+<div class="wrap">
+<label>Our department</label><select id="dept"></select>
+<div id="blocks"></div>
+<div id="msg"></div>
+<button class="big" id="go">Submit</button>
+<p class="hint" style="margin-top:14px"><a href="/">Back to menu</a></p>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const blocks=$('#blocks');
+function block(n){
+ return `<div class="card" data-n="${n}"><h3 style="color:#2F5D9E">Idea ${n}</h3>
+ <textarea class="text" placeholder="Write the idea in one or two sentences"></textarea></div>`;
+}
+blocks.innerHTML=[1,2,3].map(block).join('');
+(async()=>{
+ const s=await (await fetch('/api/state')).json();
+ $('#dept').innerHTML='<option value="">Choose your department</option>'+s.departments.map(d=>`<option>${d}</option>`).join('');
+ const saved=localStorage.getItem('dept'); if(saved) $('#dept').value=saved;
+})();
+$('#dept').onchange=e=>localStorage.setItem('dept',e.target.value);
+$('#go').onclick=async()=>{
+ const ideas=[...document.querySelectorAll('.card[data-n]')].map(c=>({text:c.querySelector('.text').value}));
+ $('#go').disabled=true;
+ const r=await (await fetch('/api/ideas',{method:'POST',body:JSON.stringify({dept:$('#dept').value,ideas})})).json();
+ $('#go').disabled=false;
+ $('#msg').innerHTML=r.ok?`<div class="msg ok">Submitted ${r.count} idea${r.count>1?'s':''}. Thank you! You can submit again to fix something.</div>`:`<div class="msg err">${r.error}</div>`;
+ window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+};
+</script></body></html>

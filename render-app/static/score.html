@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Score the ideas</title><link rel="stylesheet" href="/static/style.css">
+<style>
+.opts{display:flex;gap:8px;margin:6px 0 4px}
+.opts button{flex:1;font:inherit;padding:10px 4px;border:2px solid #B9C4D6;border-radius:12px;background:#fff;line-height:1.15}
+.opts button b{display:block;font-size:22px}.opts button span{font-size:12px;color:#5B6270}
+.opts button.on{background:var(--green);border-color:var(--green);color:#fff}.opts button.on span{color:#E3F2EA}
+.q{font-weight:700;font-size:14px;margin-top:10px}
+.idea{font-size:18px;font-weight:700;margin:6px 0}
+.sticky{position:sticky;top:0;z-index:5;background:var(--green);color:#fff;padding:12px 16px}
+.bar{height:8px;background:rgba(255,255,255,.35);border-radius:9px;margin-top:8px}.bar i{display:block;height:8px;background:#fff;border-radius:9px}
+.small{font-size:13px;color:#5B6270}
+</style></head>
+<body>
+<div class="sticky"><b id="head">Score the ideas</b><div class="bar"><i id="bar" style="width:0"></i></div></div>
+<div class="wrap" id="root"><div class="msg info">Loading...</div></div>
+<script>
+const $=s=>document.querySelector(s);
+let voter=localStorage.getItem('voter'); if(!voter){voter='v'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('voter',voter);}
+let mine={}; let ideas=[]; let open=false; let sig='';
+const PL=['A few','Some','A lot'], GL=['A little','Some','A lot'];
+async function load(){
+ const s=await (await fetch('/api/state')).json();
+ open=s.scoring_open; ideas=s.ideas;
+ try{mine=await (await fetch('/api/mine?voter='+voter)).json();}catch(e){}
+ render();
+}
+function done(){return ideas.filter(i=>mine[i.id]&&mine[i.id].p&&mine[i.id].g).length}
+function render(){
+ const root=$('#root');
+ if(!open){root.innerHTML='<div class="card"><h2>Scoring is not open yet</h2><p>Wait for the facilitator to open scoring. This page will update by itself.</p></div>'+(done()?'<div class="msg ok">Your scores were saved.</div>':'');$('#bar').style.width='0';$('#head').textContent='Score the ideas';return;}
+ const d=done();$('#head').textContent=`${d} of ${ideas.length} ideas scored`;$('#bar').style.width=(ideas.length?100*d/ideas.length:0)+'%';
+ root.innerHTML='<div class="msg info">For each idea, tap one number for People and one for Growth. You can change your answer until scoring closes.</div>'+ideas.map((i,k)=>{
+  const m=mine[i.id]||{};
+  const btn=(key,val,lab)=>`<button class="${m[key]==val?'on':''}" data-i="${i.id}" data-k="${key}" data-v="${val}"><b>${val}</b><span>${lab}</span></button>`;
+  return `<div class="card"><span class="tag">${i.dept}</span><div class="idea">${esc(i.text)}</div>${i.who?`<div class="small">Helps: ${esc(i.who)}</div>`:''}
+  <div class="q">People: how many people will it help?</div><div class="opts">${[1,3,5].map((v,j)=>btn('p',v,PL[j])).join('')}</div>
+  <div class="q">Growth: how much will it help each person in satsang?</div><div class="opts">${[1,3,5].map((v,j)=>btn('g',v,GL[j])).join('')}</div></div>`}).join('')
+  +(d===ideas.length&&ideas.length?'<div class="msg ok">All done. Thank you! You can still change a score until scoring closes.</div>':'');
+}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-i]'); if(!b)return;
+ const id=b.dataset.i,k=b.dataset.k,v=+b.dataset.v;
+ mine[id]=mine[id]||{}; mine[id][k]=v;
+ const scroll=window.scrollY; render(); window.scrollTo(0,scroll);
+ const body={voter,idea_id:id}; body[k==='p'?'people':'growth']=v;
+ const r=await (await fetch('/api/score',{method:'POST',body:JSON.stringify(body)})).json();
+ if(!r.ok){alert(r.error);load();}
+});
+load(); setInterval(async()=>{ // refresh state without wiping taps
+ const s=await (await fetch('/api/state')).json();
+ const n=JSON.stringify([s.scoring_open,s.ideas.map(i=>i.id+i.text)]);
+ if(n!==sig){sig=n;open=s.scoring_open;ideas=s.ideas;try{mine=await (await fetch('/api/mine?voter='+voter)).json();}catch(e){}render();}
+},4000);
+</script></body></html>
