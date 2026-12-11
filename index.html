@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 Goals Workshop</title><link rel="icon" href="data:,">
+<style>
+:root{--blue:#2F5D9E;--dblue:#1F3F73;--lblue:#E6EEF9;--green:#2E7D5B;--lgreen:#E3F2EA;--orange:#C8651B;--lorange:#FDEBDD;--ink:#1F2430;--gray:#5B6270;--line:#D5DBE6;--bg:#F6F3EC}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:20px}
+#bar{position:sticky;top:0;z-index:20;background:#1F2430;color:#fff;padding:8px 12px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+#bar.hide{display:none}
+#bar .grp{display:flex;gap:5px;align-items:center;flex-wrap:wrap;padding-right:12px;border-right:1px solid #3a4152}
+#bar .grp:last-child{border:0}
+#bar button,#bar select,#bar input{font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:0;background:#3a4152;color:#fff;cursor:pointer;width:auto}
+#bar button.on{background:var(--blue)}#bar button.go{background:var(--green)}
+#bar input{width:56px;background:#fff;color:#000;cursor:text}
+#bar .lbl{opacity:.65;font-size:12px}
+#status{font-size:12px;opacity:.8}#status.bad{color:#ffb4a6;opacity:1;font-weight:700}
+#dot{position:fixed;right:8px;top:8px;width:12px;height:12px;border-radius:50%;background:#B3402A;display:none;z-index:30}
+#stage{padding:22px 34px 40px}
+.title{font-size:44px;font-weight:800;color:var(--dblue)}
+.sub{font-size:22px;color:var(--gray);margin:2px 0 18px}
+.big-card{background:#fff;border:2px solid var(--line);border-radius:18px;padding:20px 26px;margin:14px 0;display:flex;gap:22px;align-items:flex-start}
+.num{flex:none;width:58px;height:58px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:30px;display:flex;align-items:center;justify-content:center}
+.big-card .t{font-size:34px;font-weight:700;line-height:1.2}
+.meta{font-size:19px;color:var(--gray);margin-top:8px;line-height:1.45}.meta b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.chip{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 16px;font-size:20px;font-weight:700}
+.chip.has{border-color:var(--green);background:var(--lgreen);color:#1d5c42}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:14px}
+.mini{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;font-size:20px;line-height:1.25}
+.mini small{display:block;font-size:14px;font-weight:800;color:var(--blue);margin-bottom:3px;text-transform:uppercase;letter-spacing:.03em}
+.cols{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap}
+.qrbox{background:#fff;border:2px solid var(--line);border-radius:18px;padding:18px;text-align:center}
+.qrbox .url{font-size:24px;font-weight:800;color:var(--dblue);margin-top:8px;word-break:break-all}
+.count{font-size:92px;font-weight:800;color:var(--green);line-height:1}
+.prog{height:22px;background:#dde6df;border-radius:12px;overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;background:var(--green)}
+.timer{font-size:84px;font-weight:800;color:var(--dblue);font-variant-numeric:tabular-nums}
+.rk{display:flex;gap:22px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:18px;padding:18px 26px;margin:12px 0}
+.rk .r{flex:none;width:76px;height:76px;border-radius:50%;background:var(--green);color:#fff;font-size:42px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.rk .t{font-size:32px;font-weight:700;line-height:1.2}.rk .d{font-size:17px;color:var(--gray);margin-top:4px}
+.rk .sc{margin-left:auto;text-align:right;flex:none}.rk .sc b{font-size:50px;color:var(--green);display:block;line-height:1}.rk .sc span{font-size:16px;color:var(--gray)}
+.rk.hidden{background:#EEF0F3;border-style:dashed}.rk.hidden .r{background:#B9C4D6}.rk.hidden .t{color:#9aa3b3}
+.rk.new{animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(.92);opacity:0}100%{transform:none;opacity:1}}
+table.t2{border-collapse:collapse;width:100%;font-size:19px;background:#fff}table.t2 th{background:var(--dblue);color:#fff;text-align:left;padding:8px 10px}table.t2 td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+table.t2 tr.top5 td{background:#EEF7F1;font-weight:700}
+.plan-table th{background:var(--orange)!important}
+.setup{max-width:760px;margin:40px auto;background:#fff;border:2px solid var(--line);border-radius:18px;padding:26px}
+.setup input{width:100%;font:inherit;font-size:18px;padding:12px;border:1.5px solid #B9C4D6;border-radius:10px;margin:10px 0}
+.setup button{font:inherit;font-weight:800;font-size:18px;padding:12px 22px;border:0;border-radius:10px;background:var(--blue);color:#fff;cursor:pointer}
+.setup ol{line-height:1.6;font-size:18px}
+</style></head><body>
+<div id="bar">
+ <div class="grp"><span class="lbl">SHOW</span>
+  <button data-v="home">Home</button>
+  <select id="deptSel"><option value="all">All ideas</option></select>
+  <button data-v="scoring">Scoring screen</button>
+  <button data-v="results">Results</button>
+  <button data-v="plan:eAdmins">e plan</button><button data-v="plan:iAdmins">i plan</button></div>
+ <div class="grp"><span class="lbl">TIMER</span><input id="mins" value="6"><span class="lbl">min</span><button id="tstart">Start</button><button id="tstop">Stop</button>
+  <span class="lbl">people expected</span><input id="exp" value=""></div>
+ <div class="grp"><span class="lbl">RESULTS</span>
+  <button class="go" id="revNext">Reveal next</button><button id="revAll">Show all 5</button><button id="revReset">Hide</button><button id="full">Full ranking</button></div>
+ <div class="grp"><button id="refresh">Refresh</button><button id="sheetBtn">Sheet</button><button id="hideBar">Hide bar (H)</button><span id="status"></span></div>
+</div>
+<div id="dot" title="Cannot reach the Google Sheet"></div>
+<div id="stage"></div>
+<script src="qrcode.js"></script>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P=new URLSearchParams(location.search);
+const CFG=window.WORKSHOP_CONFIG||{};
+const BASE=(P.get('base')||'https://docs.google.com').replace(/\/$/,'');
+const GOAL1='Increase Satsangis by 500', GOAL2='Satsangu Vātāvaran Jamāviye';
+const DEPARTMENTS=['BKY','Satsang','Community & Public Affairs','Satsang Network','Operations','Services iAdmins'];
+
+/* ---------- saved settings (this browser only) ---------- */
+function load(k,d){try{const v=localStorage.getItem('ws.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function save(k,v){try{localStorage.setItem('ws.'+k,JSON.stringify(v))}catch(e){}}
+let SHEET=P.get('sheet')||load('sheet','')||CFG.sheetId||'';
+let view=load('view','home'), viewArg=load('arg',''), reveal=load('reveal',0), showFull=load('full',false), timerEnd=load('timerEnd',0), expOverride=load('exp','');
+
+/* ---------- reading the Google Sheet ---------- */
+function parseCSV(t){const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+  else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}
+  else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);c='';rows.push(r);r=[]}else c+=ch}
+  if(c!==''||r.length){r.push(c);rows.push(r)}return rows}
+let jid=0;
+function jsonp(url){return new Promise((res,rej)=>{const cb='__g'+(++jid);const s=document.createElement('script');
+  const done=()=>{clearTimeout(t);delete window[cb];s.remove()};const t=setTimeout(()=>{done();rej(new Error('timeout'))},9000);
+  window[cb]=d=>{done();res(d)};s.onerror=()=>{done();rej(new Error('load'))};s.src=url+'&tqx=out:json;responseHandler:'+cb;document.head.appendChild(s)})}
+function fromJson(d){if(!d||d.status!=='ok')throw new Error('sheet not readable');const cols=d.table.cols.map(c=>c.label||c.id||'');
+  const rows=d.table.rows.map(r=>(r.c||[]).map(x=>x?(x.f!=null?x.f:(x.v!=null?x.v:'')):''));return [cols].concat(rows)}
+let useJsonp=P.get('jsonp')==='1';
+async function fetchTab(name){
+  const u=`${BASE}/spreadsheets/d/${encodeURIComponent(SHEET)}/gviz/tq?headers=1&sheet=${encodeURIComponent(name)}&_=${Date.now()}`;
+  let rows;
+  if(!useJsonp){
+    try{const r=await fetch(u+'&tqx=out:csv',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();
+      if(/^\s*<(!doctype|html)/i.test(t))throw new Error('not shared');rows=parseCSV(t);}
+    catch(e){useJsonp=true;}
+  }
+  if(useJsonp){try{rows=fromJson(await jsonp(u));}catch(e){useJsonp=P.get('jsonp')==='1';throw new Error(e.message==='sheet not readable'?'sheet not readable':'cannot load: check internet and sharing');}}
+  const head=rows[0]||[];return rows.slice(1).map(r=>{const o={};head.forEach((h,i)=>o[h]=(r[i]==null?'':String(r[i])));return o});
+}
+const num=x=>{const n=parseFloat(String(x).replace(',','.'));return isFinite(n)?n:0};
+
+/* ---------- data (latest copy from the sheet) ---------- */
+const D={control:{},ideas:[],final:[],plans:[],ok:false,last:0,err:''};
+async function refresh(){
+  if(!SHEET)return;
+  try{
+    const jobs=[fetchTab('Control').then(r=>{D.control=r[0]||{}})];
+    jobs.push(fetchTab('Ideas').then(r=>{D.ideas=r.filter(x=>(x['Idea']||'').trim()!=='').map(x=>({n:x['Number'],dept:x['Department'],text:x['Idea'],lead:x['Who will lead it'],help:x['Help we need from others']}))}));
+    if(view==='results'||view.startsWith('plan'))jobs.push(fetchTab('Final Results').then(r=>{D.final=r.filter(x=>(x['Idea']||'').trim()!=='').map(x=>({n:x['Number'],dept:x['Department'],text:x['Idea'],votes:num(x['Votes']),people:num(x['People avg']),growth:num(x['Growth avg']),score:num(x['Score']),rank:num(x['Rank'])})).sort((a,b)=>a.rank-b.rank)}));
+    if(view.startsWith('plan'))jobs.push(fetchTab('Plan Responses').then(r=>{D.plans=r}));
+    await Promise.all(jobs);D.ok=true;D.err='';D.last=Date.now();
+  }catch(e){D.ok=false;D.err=String(e.message||e)}
+  paintStatus();render();
+}
+function paintStatus(){const s=$('#status');
+  if(D.ok){s.className='';s.textContent='Updated '+new Date(D.last).toLocaleTimeString();$('#dot').style.display='none';}
+  else{s.className='bad';s.textContent='Cannot reach the sheet ('+D.err+')';$('#dot').style.display=(Date.now()-D.last>20000)?'block':'none';}}
+
+/* ---------- drawing ---------- */
+function qr(url,size){const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount();const cs=Math.floor(size/n);return q.createSvgTag({cellSize:cs,margin:2,scalable:true}).replace('<svg','<svg style="width:'+size+'px;height:'+size+'px"');}
+function fmt(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
+const short=u=>String(u||'').replace(/^https?:\/\//,'');
+function qrBox(url,size,caption){return url?`<div class="qrbox">${qr(url,size)}<div class="url">${esc(short(url))}</div>${caption?`<div style="font-size:18px;color:#5B6270">${esc(caption)}</div>`:''}</div>`:`<div class="qrbox" style="max-width:${size+40}px"><div style="font-size:18px;color:#B3402A;font-weight:700">Link not ready yet.<br>In the sheet, use the Workshop menu.</div></div>`;}
+let lastKey='',prevReveal=0;
+function setupScreen(){return `<div class="setup"><div class="title" style="font-size:34px">Connect the Google Sheet</div>
+ <ol><li>Open your workshop Google Sheet.</li><li>Copy its address (the link in the browser bar), or the Sheet ID from the Workshop menu.</li><li>Paste it here.</li></ol>
+ <input id="sheetIn" placeholder="https://docs.google.com/spreadsheets/d/..." value="${esc(SHEET)}"><button onclick="saveSheet()">Connect</button>
+ ${D.err?`<p style="color:#B3402A;font-weight:700;font-size:17px">Could not read the sheet: ${esc(D.err)}. Check that the link is right, and that you chose "Let the display page read this sheet" in the Workshop menu.</p>`:''}</div>`;}
+window.saveSheet=function(){const v=$('#sheetIn').value.trim();const m=v.match(/\/d\/([a-zA-Z0-9_-]+)/);SHEET=m?m[1]:v;save('sheet',SHEET);D.err='';refresh();};
+function render(){
+  const st=$('#stage');let h='';const C=D.control;
+  const sel=$('#deptSel');if(sel.options.length<2)DEPARTMENTS.forEach(d=>sel.insertAdjacentHTML('beforeend',`<option>${esc(d)}</option>`));
+  document.querySelectorAll('#bar button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===(view==='plan'?'plan:'+viewArg:view)));
+  sel.style.outline=view==='ideas'?'2px solid #2F5D9E':'none';if(view==='ideas')sel.value=viewArg||'all';
+  $('#full').classList.toggle('on',showFull);
+  if(document.activeElement!==$('#exp'))$('#exp').value=expOverride||C['People expected']||'';
+  if(!SHEET||(!D.ok&&!D.last)){const k='setup'+D.err+SHEET;if(k!==lastKey){st.innerHTML=setupScreen();lastKey=k;}return;}
+  const status=C['Scoring status']||'Not started';
+  const expected=num(expOverride||C['People expected'])||1;
+  const closed=status==='Closed';
+  if(view==='home'){
+    const counts={};D.ideas.forEach(i=>counts[i.dept]=(counts[i.dept]||0)+1);
+    h=`<div class="title">2027 Goals Workshop</div><div class="sub">Goal 1: ${GOAL1} &nbsp;·&nbsp; Goal 2: ${GOAL2}</div>
+    <div class="cols">${qrBox(C['Idea form link'],300,'Scribes: scan to submit your group\'s ideas')}
+    <div style="flex:1;min-width:480px"><div style="font-size:26px;font-weight:800;margin-bottom:6px">Ideas submitted: ${D.ideas.length}</div>
+    <div class="chips">${DEPARTMENTS.map(d=>`<div class="chip ${counts[d]?'has':''}">${esc(d)}${counts[d]?` &nbsp;✓ ${counts[d]}`:''}</div>`).join('')}</div></div></div>`;
+  }else if(view==='ideas'){
+    const d=viewArg||'all';
+    if(d==='all'){h=`<div class="title">All ideas (${D.ideas.length})</div><div class="sub">&nbsp;</div><div class="grid">`+D.ideas.map(i=>`<div class="mini"><small>${esc(i.dept)}</small>${esc(i.text)}</div>`).join('')+'</div>';}
+    else{const list=D.ideas.filter(i=>i.dept===d);
+      h=`<div class="title">${esc(d)}</div><div class="sub">${list.length} idea${list.length==1?'':'s'}</div>`;
+      h+=list.map((i,k)=>`<div class="big-card"><div class="num">${k+1}</div><div><div class="t">${esc(i.text)}</div><div class="meta">${[i.lead&&`<b>Lead:</b> ${esc(i.lead)}`,i.help&&`<b>Needs:</b> ${esc(i.help)}`].filter(Boolean).join('<br>')}</div></div></div>`).join('')||'<div class="sub">No ideas submitted yet.</div>';}
+  }else if(view==='scoring'){
+    const done=num(C['People who scored']),pct=Math.min(100,100*done/expected);
+    const left=timerEnd?(timerEnd-Date.now())/1000:0;
+    h=`<div class="cols">${closed?'':qrBox(C['Scoring form link'],340,'Scan to score the ideas')}
+    <div style="flex:1;min-width:520px"><div class="title">${closed?'Scoring is closed. Thank you!':status==='Open'?'Score the ideas on your phone':'Scoring is not open yet'}</div>
+    <div class="sub">Pick 1, 3 or 5 for People and for Growth on every idea.</div>
+    <div style="display:flex;gap:46px;align-items:flex-end;flex-wrap:wrap"><div><div class="count">${done}</div><div class="sub" style="margin:0">people have scored</div></div>
+    ${timerEnd?`<div><div class="timer" id="tm">${fmt(left)}</div><div class="sub" style="margin:0">left</div></div>`:''}</div>
+    <div class="prog"><i style="width:${pct}%"></i></div><div style="font-size:16px;color:#5B6270">${done} of about ${expected} expected</div></div></div>
+    <div class="grid" style="margin-top:22px">${D.ideas.map(i=>`<div class="mini"><small>${esc(i.dept)}</small>${esc(i.text)}</div>`).join('')}</div>`;
+  }else if(view==='results'){
+    if(!closed){h=`<div class="title">Results</div><div class="sub">The ranking appears when scoring is closed (Workshop menu in the sheet, "Close scoring and freeze results").${status==='Open'?` Scoring is open now: ${num(C['People who scored'])} people have scored.`:''}</div>`;}
+    else{
+      const r=reveal;h=`<div class="title">Our top 5 ideas</div><div class="sub">Score = People average × Growth average (the highest possible is 25)</div>`;
+      for(let k=0;k<5;k++){const x=D.final[k];const vis=x&&((5-k)<=r);
+        if(vis){h+=`<div class="rk ${(5-k)===r&&r!==prevReveal?'new':''}"><div class="r">${k+1}</div><div><div class="t">${esc(x.text)}</div><div class="d">${esc(x.dept)}</div></div><div class="sc"><b>${x.score.toFixed(1)}</b><span>People ${x.people.toFixed(1)} × Growth ${x.growth.toFixed(1)}</span></div></div>`;}
+        else{h+=`<div class="rk hidden"><div class="r">${k+1}</div><div class="t">?</div></div>`;}}
+      prevReveal=r;
+      if(showFull)h+=`<h2 style="margin:26px 0 8px">All ideas ranked</h2><table class="t2"><tr><th>#</th><th>Idea</th><th>Dept</th><th>Score</th><th>People</th><th>Growth</th><th>Scored by</th></tr>${D.final.map(x=>`<tr class="${x.rank<=5?'top5':''}"><td>${x.rank}</td><td>${esc(x.text)}</td><td>${esc(x.dept)}</td><td>${x.score.toFixed(2)}</td><td>${x.people.toFixed(2)}</td><td>${x.growth.toFixed(2)}</td><td>${x.votes}</td></tr>`).join('')}</table>`;
+    }
+  }else if(view==='plan'){
+    const wing=viewArg||'eAdmins';
+    const mine={};let requests='',checkin='';
+    D.plans.forEach(p=>{if(p['Wing']!==wing)return;const idea=p['Idea']||'';const m=idea.match(/^Idea\s+(\d)/);
+      if(m)mine[m[1]]=p;else if(/^Requests/i.test(idea)){requests=p['What we need from the other wing or from Operations']||requests;checkin=p['How often we will check in']||checkin;}});
+    h=`<div class="cols" style="justify-content:space-between"><div><div class="title" style="color:#C8651B">${esc(wing)} plan</div><div class="sub">Breakout 2 · the shared top 5</div></div>${qrBox(C['Plan form link'],170,'')}</div>`;
+    if(!closed||!D.final.length)h+='<div class="sub">The top 5 are not ready yet.</div>';
+    else{h+=`<table class="t2 plan-table"><tr><th>#</th><th>Idea</th><th>Who will lead</th><th>Who will help</th><th>First step (30 days)</th><th>How we will know</th></tr>${D.final.slice(0,5).map(x=>{const p=mine[x.rank]||{};return `<tr><td>${x.rank}</td><td><b>${esc(x.text)}</b></td><td>${esc(p['Who will lead it'])}</td><td>${esc(p['Who will help'])}</td><td>${esc(p['First step in the next 30 days'])}</td><td>${esc(p['How will we know it is working'])}</td></tr>`}).join('')}</table>`;
+      if(requests)h+=`<div class="big-card" style="margin-top:18px"><div class="meta"><b>Needs from the other wing or Operations:</b> ${esc(requests)}</div></div>`;
+      if(checkin)h+=`<div class="big-card"><div class="meta"><b>Check-ins:</b> ${esc(checkin)}</div></div>`;}
+  }
+  if(h!==lastKey){st.innerHTML=h;lastKey=h;}
+  const tm=$('#tm');if(tm&&timerEnd)tm.textContent=fmt((timerEnd-Date.now())/1000);
+}
+setInterval(()=>{const tm=$('#tm');if(tm&&timerEnd)tm.textContent=fmt((timerEnd-Date.now())/1000);},500);
+
+/* ---------- controls ---------- */
+function go(v,a){view=v;viewArg=a||'';save('view',view);save('arg',viewArg);refresh();}
+document.querySelectorAll('#bar button[data-v]').forEach(b=>b.onclick=()=>{const [v,a]=b.dataset.v.split(':');go(v,a||'');});
+$('#deptSel').onchange=e=>go('ideas',e.target.value);
+$('#tstart').onclick=()=>{timerEnd=Date.now()+(+$('#mins').value||0)*60000;save('timerEnd',timerEnd);render();};
+$('#tstop').onclick=()=>{timerEnd=0;save('timerEnd',0);lastKey='';render();};
+$('#exp').onchange=e=>{expOverride=e.target.value.trim();save('exp',expOverride);render();};
+$('#revNext').onclick=()=>{reveal=Math.min(5,reveal+1);save('reveal',reveal);render();};
+$('#revAll').onclick=()=>{reveal=5;save('reveal',5);render();};
+$('#revReset').onclick=()=>{reveal=0;showFull=false;save('reveal',0);save('full',false);prevReveal=0;render();};
+$('#full').onclick=()=>{showFull=!showFull;save('full',showFull);render();};
+$('#refresh').onclick=()=>refresh();
+$('#sheetBtn').onclick=()=>{SHEET='';lastKey='';D.last=0;D.ok=false;render();};
+$('#hideBar').onclick=()=>$('#bar').classList.toggle('hide');
+document.addEventListener('keydown',e=>{if((e.key==='h'||e.key==='H')&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))$('#bar').classList.toggle('hide');});
+render();refresh();setInterval(refresh,3000);
+</script></body></html>
